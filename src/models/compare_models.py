@@ -5,8 +5,11 @@ from pathlib import Path
 
 RESULTS_DIR = Path("data/processed")
 
+
 def load_results():
-    baseline = pd.read_csv(RESULTS_DIR / "baseline_results.csv")
+    baseline = pd.read_csv(
+        RESULTS_DIR / "baseline_results.csv"
+    )
     random_forest = pd.read_csv(
         RESULTS_DIR / "random_forest_results.csv"
     )
@@ -18,6 +21,10 @@ def load_results():
     baseline = baseline[
         baseline["dataset"] == "validation"
     ].copy()
+
+    # RF and XGBoost files already contain validation results only.
+    random_forest = random_forest.copy()
+    xgboost = xgboost.copy()
 
     baseline["model"] = "Persistence"
     random_forest["model"] = "Random Forest"

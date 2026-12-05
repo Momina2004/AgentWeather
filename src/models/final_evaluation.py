@@ -196,9 +196,25 @@ def main():
 
     results = []
 
-    for target in TARGET_COLUMNS:
+    
+    # Models selected using validation MAE
+    selected_models = {
+        "aqi": "Persistence",
+        "humidity": "XGBoost",
+        "precipitation": "Persistence",
+        "temperature": "XGBoost",
+        "wind_direction": "XGBoost",
+        "wind_speed": "Random Forest",
+    }
 
-        print(f"\nProcessing target: {target}")
+    results = []
+
+    for target, model_name in selected_models.items():
+
+        print(f"\nProcessing {target}: {model_name}")
+
+        if model_name == "Persistence":
+            continue
 
         X_train, y_train = prepare_features(
             development_df,
@@ -210,55 +226,38 @@ def main():
             target,
         )
 
-        # Random Forest
-        print("Training Random Forest...")
+        if model_name == "Random Forest":
+            print("Training Random Forest...")
+            model = train_random_forest(
+                X_train,
+                y_train,
+                target,
+            )
 
-        rf_model = train_random_forest(
-            X_train,
-            y_train,
-            target,
-        )
+        else:
+            print("Training XGBoost...")
+            model = train_xgboost(
+                X_train,
+                y_train,
+                target,
+            )
 
-        rf_predictions = rf_model.predict(X_test)
+        predictions = model.predict(X_test)
 
         if target == "wind_direction":
-            rf_predictions = convert_wind_predictions(
-                rf_predictions
+            predictions = convert_wind_predictions(
+                predictions
             )
 
         results.append(
             evaluate_model(
-                "Random Forest",
+                model_name,
                 target,
                 y_test,
-                rf_predictions,
+                predictions,
             )
         )
 
-        # XGBoost
-        print("Training XGBoost...")
-
-        xgb_model = train_xgboost(
-            X_train,
-            y_train,
-            target,
-        )
-
-        xgb_predictions = xgb_model.predict(X_test)
-
-        if target == "wind_direction":
-            xgb_predictions = convert_wind_predictions(
-                xgb_predictions
-            )
-
-        results.append(
-            evaluate_model(
-                "XGBoost",
-                target,
-                y_test,
-                xgb_predictions,
-            )
-        )
 
     # Add previously calculated persistence baseline results
     baseline_df = pd.read_csv(
