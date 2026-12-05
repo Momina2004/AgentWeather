@@ -45,8 +45,8 @@ if __name__ == "__main__":
         for key, value in weather.items():
             print(f"{key}: {value}")
 
-    except requests.exceptions.HTTPError as error:
-        print("API request failed:", error)
-        print("Check whether your API key is active.")
+    except requests.exceptions.RequestException as error:
+        print("Network error:", error)
+
     except Exception as error:
         print("Error:", error)
