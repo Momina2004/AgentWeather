@@ -41,7 +41,9 @@ def collect_all_data():
         combined_data.update({
             "temperature": weather_data.get("temperature"),
             "humidity": weather_data.get("humidity"),
+            "precipitation": weather_data.get("precipitation"),
             "wind_speed": weather_data.get("wind_speed"),
+            "wind_direction": weather_data.get("wind_direction"),
             "weather_description": weather_data.get("weather"),
         })
 

@@ -28,12 +28,16 @@ def fetch_current_weather():
 
     data = response.json()
 
+    precipitation = data.get("rain", {}).get("1h", 0.0)
+
     return {
         "city": data["name"],
         "temperature": data["main"]["temp"],
         "humidity": data["main"]["humidity"],
         "weather": data["weather"][0]["description"],
         "wind_speed": data["wind"]["speed"],
+        "wind_direction": data.get("wind", {}).get("deg"),
+        "precipitation": precipitation,
     }
 
 

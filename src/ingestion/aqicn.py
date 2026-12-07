@@ -50,12 +50,19 @@ def fetch_air_quality():
     # Consider readings fresh if they are no more than 3 hours old
     is_fresh = 0 <= age_hours <= 3
 
+    # Only use pollutant readings when the observation is fresh
+    aqi = data.get("aqi") if is_fresh else None
+    pm25 = iaqi.get("pm25", {}).get("v") if is_fresh else None
+    pm10 = iaqi.get("pm10", {}).get("v") if is_fresh else None
+
     return {
         "city": data.get("city", {}).get("name"),
-        "aqi": data.get("aqi"),
-        "dominant_pollutant": data.get("dominentpol"),
-        "pm25": iaqi.get("pm25", {}).get("v"),
-        "pm10": iaqi.get("pm10", {}).get("v"),
+        "aqi": aqi,
+        "dominant_pollutant": (
+            data.get("dominentpol") if is_fresh else None
+        ),
+        "pm25": pm25,
+        "pm10": pm10,
         "temperature": iaqi.get("t", {}).get("v"),
         "humidity": iaqi.get("h", {}).get("v"),
         "wind_speed": iaqi.get("w", {}).get("v"),
